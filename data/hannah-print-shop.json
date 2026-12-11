@@ -1,0 +1,221 @@
+{
+  "nextTicketNumber": 105,
+  "users": [
+    {
+      "userId": "usr-admin-1",
+      "name": "Hannah Reyes",
+      "email": "admin@hannahprint.ph",
+      "role": "ADMIN",
+      "passwordHash": "ed2b8c09bec57a988e1d580d1b584ede:354a6a8ca1b2c2613b72f0a5273146a7e6bfe4efd67d303992359350f1c9f5b82a0542bb93fe3879f507ad30c2a9668b3241fea9499eea4e493b20bb87752794",
+      "createdAt": "2026-11-11T05:23:37.078Z"
+    },
+    {
+      "userId": "usr-staff-1",
+      "name": "Marco Villanueva",
+      "email": "staff@hannahprint.ph",
+      "role": "STAFF",
+      "passwordHash": "456fd7944ef402e06d35075db364c981:b4ede4c13114e15626152193a52a0cbb4cbd857803829628c52441f41b86153d2ba419fc7bc1dac3eaf44261f6f78edb5738e986aeb14c1a1aacfe94f634128e",
+      "createdAt": "2026-11-27T08:03:37.078Z"
+    },
+    {
+      "userId": "usr-cust-1",
+      "name": "Alyssa G. Buiza",
+      "email": "customer@hannahprint.ph",
+      "role": "CUSTOMER",
+      "passwordHash": "debb6e193c6c5912763d12a1a79b60ab:86ba9452ce099dd1ba9f0a10a4d9616b6877504814fed8192e923fcc2530a0c345ab7c88cc5e9ef019878e0c79d51b2afe759e5aa621275cc191f10aa19506c8",
+      "createdAt": "2026-12-04T06:43:37.078Z"
+    }
+  ],
+  "services": [
+    {
+      "serviceId": "srv-doc-bw",
+      "name": "Document Printing",
+      "description": "Crisp laser printing for academic papers, reviewers, and handouts.",
+      "basePrice": 2,
+      "unitLabel": "per page",
+      "active": true
+    },
+    {
+      "serviceId": "srv-thesis-print",
+      "name": "Thesis & Capstone Printing",
+      "description": "High-opacity 80gsm thesis print with optional ring, soft, or hard binding.",
+      "basePrice": 3,
+      "unitLabel": "per page",
+      "active": true
+    },
+    {
+      "serviceId": "srv-photocopy",
+      "name": "Photocopy & Scanning",
+      "description": "Fast bulk photocopying for forms, laboratory manuals, and references.",
+      "basePrice": 1.5,
+      "unitLabel": "per page",
+      "active": true
+    },
+    {
+      "serviceId": "srv-photo-print",
+      "name": "Photo & Certificate Printing",
+      "description": "Borderless glossy photo sheets, ID packages, and parchment certificates.",
+      "basePrice": 15,
+      "unitLabel": "per sheet",
+      "active": true
+    },
+    {
+      "serviceId": "srv-poster-a3",
+      "name": "Large Format / A3 Poster",
+      "description": "High-resolution color prints for flowcharts, defense boards, and flyers.",
+      "basePrice": 25,
+      "unitLabel": "per sheet",
+      "active": true
+    }
+  ],
+  "requests": [
+    {
+      "requestId": "req-101",
+      "queueCode": "HPS-101",
+      "queueOrder": null,
+      "customerId": "usr-cust-1",
+      "customerName": "Alyssa G. Buiza",
+      "customerEmail": "customer@hannahprint.ph",
+      "submittedAt": "2026-12-11T03:48:37.078Z",
+      "updatedAt": "2026-12-11T05:08:37.078Z",
+      "status": "COMPLETED",
+      "turnaround": "PRIORITY_3H",
+      "estimatedReadyAt": "2026-12-11T05:13:37.078Z",
+      "pickupInfo": "Counter 1 · Ready for pickup & in-shop payment",
+      "specialInstructions": "Please check Chapter 3 diagrams on pages 24–27 for full color clarity.",
+      "totalEstimatedPrice": 274.5,
+      "items": [
+        {
+          "itemId": "item-101-1",
+          "requestId": "req-101",
+          "serviceId": "srv-thesis-print",
+          "serviceName": "Thesis & Capstone Printing",
+          "copies": 1,
+          "printOptions": {
+            "paperType": "Bond Paper 80gsm (Thesis Grade)",
+            "dimensionPreset": "Letter (8.5\" × 11\")",
+            "colorMode": "FULL_COLOR",
+            "duplexMode": "SINGLE_SIDED",
+            "binding": "SOFTBOUND",
+            "pagesPerCopy": 24
+          },
+          "notes": "Softbound with clear front acetate cover",
+          "estimatedItemTotal": 274.5,
+          "files": []
+        }
+      ],
+      "paymentRecord": null
+    },
+    {
+      "requestId": "req-102",
+      "queueCode": "HPS-102",
+      "queueOrder": 1,
+      "customerId": "usr-cust-2",
+      "customerName": "Jhon Paul Arado",
+      "customerEmail": "jhonpaularado00@gmail.com",
+      "submittedAt": "2026-12-11T04:41:37.078Z",
+      "updatedAt": "2026-12-11T05:17:37.078Z",
+      "status": "PROCESSING",
+      "turnaround": "EXPRESS_1H",
+      "estimatedReadyAt": "2026-12-11T05:35:37.078Z",
+      "pickupInfo": "Printer Station B · Printing in progress",
+      "specialInstructions": "Leave 1.5\" left margin for ring binding.",
+      "totalEstimatedPrice": 170,
+      "items": [
+        {
+          "itemId": "item-102-1",
+          "requestId": "req-102",
+          "serviceId": "srv-thesis-print",
+          "serviceName": "Thesis & Capstone Printing",
+          "copies": 2,
+          "printOptions": {
+            "paperType": "Bond Paper 80gsm (Thesis Grade)",
+            "dimensionPreset": "A4 (210 × 297 mm)",
+            "colorMode": "B&W",
+            "duplexMode": "SINGLE_SIDED",
+            "binding": "RING_BOUND",
+            "pagesPerCopy": 15
+          },
+          "notes": "Black coil ring bind",
+          "estimatedItemTotal": 125,
+          "files": []
+        }
+      ],
+      "paymentRecord": null
+    },
+    {
+      "requestId": "req-103",
+      "queueCode": "HPS-103",
+      "queueOrder": 2,
+      "customerId": "usr-cust-3",
+      "customerName": "Jana Gerola",
+      "customerEmail": "jana.gerola@sorsu.edu.ph",
+      "submittedAt": "2026-12-11T05:01:37.078Z",
+      "updatedAt": "2026-12-11T05:05:37.078Z",
+      "status": "QUEUED",
+      "turnaround": "STANDARD",
+      "estimatedReadyAt": "2026-12-11T05:53:37.078Z",
+      "pickupInfo": "Queue #2 · Est. 30 mins",
+      "specialInstructions": "Print 2 slides per page if possible, otherwise standard portrait.",
+      "totalEstimatedPrice": 43.2,
+      "items": [
+        {
+          "itemId": "item-103-1",
+          "requestId": "req-103",
+          "serviceId": "srv-doc-bw",
+          "serviceName": "Document Printing",
+          "copies": 2,
+          "printOptions": {
+            "paperType": "Bond Paper 70gsm",
+            "dimensionPreset": "Letter (8.5\" × 11\")",
+            "colorMode": "B&W",
+            "duplexMode": "BACK_TO_BACK",
+            "binding": "STAPLED",
+            "pagesPerCopy": 12
+          },
+          "notes": "Stapled top-left",
+          "estimatedItemTotal": 43.2,
+          "files": []
+        }
+      ],
+      "paymentRecord": null
+    },
+    {
+      "requestId": "req-104",
+      "queueCode": "HPS-104",
+      "queueOrder": null,
+      "customerId": "usr-cust-4",
+      "customerName": "Hazel Ann Lomero",
+      "customerEmail": "hazel.lomero@sorsu.edu.ph",
+      "submittedAt": "2026-12-11T05:15:37.078Z",
+      "updatedAt": "2026-12-11T05:15:37.078Z",
+      "status": "SUBMITTED",
+      "turnaround": "PRIORITY_3H",
+      "estimatedReadyAt": "2026-12-11T06:18:37.078Z",
+      "pickupInfo": "Awaiting staff review",
+      "specialInstructions": "Use matte cardstock for defense poster prototype.",
+      "totalEstimatedPrice": 290,
+      "items": [
+        {
+          "itemId": "item-104-1",
+          "requestId": "req-104",
+          "serviceId": "srv-poster-a3",
+          "serviceName": "Large Format / A3 Poster",
+          "copies": 2,
+          "printOptions": {
+            "paperType": "Matte Cardstock 250gsm",
+            "dimensionPreset": "A3 (297 × 420 mm)",
+            "colorMode": "FULL_COLOR",
+            "duplexMode": "SINGLE_SIDED",
+            "binding": "NONE",
+            "pagesPerCopy": 1
+          },
+          "notes": "No border crop",
+          "estimatedItemTotal": 270,
+          "files": []
+        }
+      ],
+      "paymentRecord": null
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Hannah Printing Shop — Request & Queue System",
+  "description": "Web-based printing service request submission, file upload, and real-time queue management system for Hannah Printing Shop near Sorsogon State University - Bulan Campus.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
