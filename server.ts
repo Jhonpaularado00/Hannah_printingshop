@@ -190,6 +190,30 @@ async function startServer() {
     res.json({ ok: true, shop: 'Hannah Printing Shop' });
   });
 
+  // Network URLs for opening the app on mobile phones over the same Wi-Fi
+  app.get('/api/network-info', (_req, res) => {
+    const rawIps: string[] = [];
+    const nets = os.networkInterfaces();
+    for (const ifaceList of Object.values(nets)) {
+      for (const iface of ifaceList || []) {
+        if (iface.family === 'IPv4' && !iface.internal && !iface.address.startsWith('169.254.')) {
+          rawIps.push(iface.address);
+        }
+      }
+    }
+    rawIps.sort((a, b) => {
+      const score = (ip: string) => (ip.startsWith('192.168.') ? 0 : ip.startsWith('10.') ? 1 : 2);
+      return score(a) - score(b);
+    });
+    const networkUrls = rawIps.map((ip) => `http://${ip}:${PORT}`);
+    res.json({
+      port: PORT,
+      localUrl: `http://localhost:${PORT}`,
+      networkUrls,
+      appUrl: process.env.APP_URL?.trim() || null,
+    });
+  });
+
   // Authentication endpoints
   app.post('/api/auth/login', (req, res) => {
     const { email, password } = req.body as { email?: string; password?: string };
@@ -814,7 +838,7 @@ async function startServer() {
     const nets = os.networkInterfaces();
     for (const ifaceList of Object.values(nets)) {
       for (const iface of ifaceList || []) {
-        if (iface.family === 'IPv4' && !iface.internal) {
+        if (iface.family === 'IPv4' && !iface.internal && !iface.address.startsWith('169.254.')) {
           console.log(`  - Network: http://${iface.address}:${PORT} (open on mobile over same Wi-Fi)`);
         }
       }

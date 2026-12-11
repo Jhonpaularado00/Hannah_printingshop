@@ -62,6 +62,11 @@ A full-stack web application for managing printing service requests, file upload
    http://localhost:3000
    ```
 
+### Opening on Mobile (Phone / Tablet)
+1. Click **Open on Mobile** in the top header to view a scannable **QR code** and your computer's local Wi-Fi URL (for example `http://192.168.1.x:3000`, which is also printed in the VS Code terminal on startup).
+2. Make sure your phone and PC are on the **same Wi-Fi network** (do not type `localhost` on your phone). If Windows blocks access, allow TCP port `3000` in Windows Defender Firewall.
+3. On Android Chrome or iOS Safari, you can tap **Install App** / **Add to Home Screen** to install Hannah Printing Shop as a standalone mobile web app (PWA).
+
 ### Available Scripts
 
 | Command | Description |

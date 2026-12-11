@@ -797,7 +797,7 @@ export function PrintRequestForm({
 
                     {/* Custom Dimensions Input Row */}
                     {item.printOptions.dimensionPreset === 'Custom' && (
-                      <div className="mt-4 grid grid-cols-3 gap-3 rounded-lg bg-slate-50 p-3.5">
+                      <div className="mt-4 grid grid-cols-1 gap-3 rounded-lg bg-slate-50 p-3.5 sm:grid-cols-3">
                         <div>
                           <label className="block text-xs font-medium text-slate-700">Width</label>
                           <input

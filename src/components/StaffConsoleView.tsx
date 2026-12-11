@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowDown,
   ArrowUp,
@@ -57,6 +57,7 @@ export function StaffConsoleView({
   const [payingRequest, setPayingRequest] = useState<PrintingRequest | null>(null);
   const [paymentAmount, setPaymentAmount] = useState('');
   const [paymentRef, setPaymentRef] = useState('');
+  const drawerRef = useRef<HTMLElement | null>(null);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -283,7 +284,14 @@ export function StaffConsoleView({
                     return (
                       <tr
                         key={req.requestId}
-                        onClick={() => setSelectedId(req.requestId)}
+                        onClick={() => {
+                          setSelectedId(req.requestId);
+                          if (window.innerWidth < 1024) {
+                            window.setTimeout(() => {
+                              drawerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                            }, 50);
+                          }
+                        }}
                         className={`cursor-pointer transition-colors ${
                           isSelected ? 'bg-blue-50/70' : 'hover:bg-slate-50'
                         }`}
@@ -328,7 +336,7 @@ export function StaffConsoleView({
         </div>
 
         {/* Right Inspection & Action Drawer */}
-        <aside className="rounded-xl border border-slate-200 bg-white p-6 lg:col-span-5">
+        <aside ref={drawerRef} className="rounded-xl border border-slate-200 bg-white p-6 lg:col-span-5">
           {!selectedRequest ? (
             <p className="py-12 text-center text-sm text-slate-500">
               Select a print request from the table to inspect files and update status.

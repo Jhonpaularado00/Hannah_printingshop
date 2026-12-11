@@ -1,17 +1,24 @@
-import { ArrowRight, CheckCircle2, Clock, FileCheck, Printer } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Clock, FileCheck, Printer, QrCode } from 'lucide-react';
 import { formatPHP, type PrintingRequest, type PrintingService } from '../types';
+import { PWAInstallButton } from './PWAInstallButton';
 
 interface LandingPageProps {
   services: PrintingService[];
   requests: PrintingRequest[];
   onSignInClick: () => void;
+  onOpenMobileClick?: () => void;
 }
 
 const LOGO_URL = '/assets/aistudio/913886386_1293191609634206_6408442170834510884_n_8323c2a7.jpg';
 const HERO_BG_URL = '/assets/aistudio/915421686_1882211872953667_961479555155364056_n_ee15e14d.jpg';
 const SHOP_FLYER_BG_URL = '/assets/aistudio/901793713_2748964605521615_2064604228751970763_n_c5f1fc1c.jpg';
 
-export function LandingPage({ services, requests, onSignInClick }: LandingPageProps) {
+export function LandingPage({
+  services,
+  requests,
+  onSignInClick,
+  onOpenMobileClick,
+}: LandingPageProps) {
   const activeServices = services.filter((s) => s.active);
   const nowPrintingCount = requests.filter((r) => r.status === 'PROCESSING').length;
   const queuedCount = requests.filter((r) => r.status === 'QUEUED').length;
@@ -64,8 +71,20 @@ export function LandingPage({ services, requests, onSignInClick }: LandingPagePr
             </a>
           </nav>
 
-          {/* Zone 3: 1 primary action */}
-          <div className="flex items-center shrink-0">
+          {/* Zone 3: Mobile & Sign In Actions */}
+          <div className="flex items-center gap-2 shrink-0">
+            {onOpenMobileClick && (
+              <button
+                type="button"
+                onClick={onOpenMobileClick}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 whitespace-nowrap shrink-0"
+              >
+                <QrCode className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Open on Mobile</span>
+                <span className="sm:hidden">Mobile</span>
+              </button>
+            )}
+            <PWAInstallButton />
             <button
               type="button"
               onClick={onSignInClick}
@@ -122,12 +141,12 @@ export function LandingPage({ services, requests, onSignInClick }: LandingPagePr
               </div>
             </div>
 
-            <div className="flex flex-col items-center justify-center rounded-xl border border-white/60 bg-white/88 p-8 text-center shadow-sm backdrop-blur-sm lg:col-span-5">
+            <div className="flex flex-col items-center justify-center rounded-xl border border-white/60 bg-white/88 p-6 text-center shadow-sm backdrop-blur-sm sm:p-8 lg:col-span-5">
               <img
                 src={LOGO_URL}
                 alt="Hannah Enterprises Printing Shop Official Emblem"
                 referrerPolicy="no-referrer"
-                className="h-52 w-52 rounded-full border border-slate-200 bg-white object-cover shadow-sm sm:h-60 sm:w-60"
+                className="h-40 w-40 rounded-full border border-slate-200 bg-white object-cover shadow-sm sm:h-56 sm:w-56"
               />
               <p className="mt-5 text-sm font-semibold text-slate-900">
                 Hannah Enterprises · Printing & Document Services
