@@ -7,6 +7,7 @@ import {
   type User,
   type UserRole,
 } from '../types';
+import { readApiJson } from '../utils/api';
 
 interface AdminPanelViewProps {
   services: PrintingService[];
@@ -105,7 +106,7 @@ export function AdminPanelView({
           active: editingServiceId ? svcActive : true,
         }),
       });
-      const data = await res.json();
+      const data = await readApiJson<{ error?: string }>(res);
       if (!res.ok) throw new Error(data.error || 'Failed to save printing service.');
       const wasEdit = Boolean(editingServiceId);
       cancelEditService();
@@ -136,7 +137,7 @@ export function AdminPanelView({
         },
         body: JSON.stringify({ ...svc, active: !svc.active }),
       });
-      const data = await res.json();
+      const data = await readApiJson<{ error?: string }>(res);
       if (!res.ok) throw new Error(data.error || 'Failed to update service status.');
       setFeedback({
         type: 'success',
@@ -163,7 +164,7 @@ export function AdminPanelView({
           Authorization: `Bearer ${authToken}`,
         },
       });
-      const data = await res.json();
+      const data = await readApiJson<{ error?: string }>(res);
       if (!res.ok) throw new Error(data.error || 'Failed to delete service.');
       if (editingServiceId === serviceId) cancelEditService();
       setConfirmDeleteServiceId(null);
@@ -216,7 +217,7 @@ export function AdminPanelView({
           password: userPassword.trim() || undefined,
         }),
       });
-      const data = await res.json();
+      const data = await readApiJson<{ error?: string }>(res);
       if (!res.ok) throw new Error(data.error || 'Failed to save user.');
       const wasEdit = Boolean(editingUserId);
       cancelEditUser();
@@ -247,7 +248,7 @@ export function AdminPanelView({
         },
         body: JSON.stringify({ ...user, role: nextRole }),
       });
-      const data = await res.json();
+      const data = await readApiJson<{ error?: string }>(res);
       if (!res.ok) throw new Error(data.error || 'Failed to update user role.');
       setFeedback({
         type: 'success',
@@ -274,7 +275,7 @@ export function AdminPanelView({
           Authorization: `Bearer ${authToken}`,
         },
       });
-      const data = await res.json();
+      const data = await readApiJson<{ error?: string }>(res);
       if (!res.ok) throw new Error(data.error || 'Failed to delete user.');
       if (editingUserId === userId) cancelEditUser();
       setConfirmDeleteUserId(null);

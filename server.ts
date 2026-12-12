@@ -37,11 +37,23 @@ function hashOtp(email: string, otp: string): string {
   return crypto.createHash('sha256').update(`${email.toLowerCase()}:${otp}`).digest('hex');
 }
 
+function isRealEnvValue(value: string | undefined): boolean {
+  const trimmed = value?.trim() || '';
+  if (!trimmed) return false;
+  const lower = trimmed.toLowerCase();
+  if (lower === '123' || lower === 'test' || lower === 'changeme' || trimmed.startsWith('MY_')) {
+    return false;
+  }
+  return true;
+}
+
 function isSmtpConfigured(): boolean {
-  return Boolean(
-    process.env.SMTP_HOST?.trim() &&
-      process.env.SMTP_USER?.trim() &&
-      process.env.SMTP_PASS?.trim()
+  const host = process.env.SMTP_HOST?.trim() || '';
+  return (
+    isRealEnvValue(host) &&
+    host.includes('.') &&
+    isRealEnvValue(process.env.SMTP_USER) &&
+    isRealEnvValue(process.env.SMTP_PASS)
   );
 }
 
@@ -49,27 +61,38 @@ async function deliverOtpEmail(
   recipientEmail: string,
   recipientName: string,
   otp: string
-): Promise<'EMAIL' | 'LOCAL_PREVIEW'> {
+): Promise<void> {
   if (!isSmtpConfigured()) {
-    console.log(
-      `[Hannah Printing Shop OTP] Verification code for ${recipientEmail}: ${otp} (expires in 10 minutes)`
+    throw new Error(
+      'Email sending is not configured yet. Add real SMTP credentials (SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS) in your .env file or AI Studio Secrets to send OTP codes to user emails.'
     );
-    return 'LOCAL_PREVIEW';
   }
 
-  const port = Number(process.env.SMTP_PORT || 587);
+  const host = process.env.SMTP_HOST!.trim();
+  const parsedPort = Number(process.env.SMTP_PORT);
+  const port = Number.isFinite(parsedPort) && parsedPort > 0 && parsedPort !== 123 ? parsedPort : 587;
+  const rawPass = process.env.SMTP_PASS!.trim();
+  const pass = host.toLowerCase().includes('gmail') ? rawPass.replace(/\s+/g, '') : rawPass;
+
   const transporter = nodemailer.createTransport({
-    host: process.env.SMTP_HOST!.trim(),
+    host,
     port,
     secure: port === 465,
     auth: {
       user: process.env.SMTP_USER!.trim(),
-      pass: process.env.SMTP_PASS!.trim(),
+      pass,
     },
   });
 
-  const fromAddress =
-    process.env.SMTP_FROM?.trim() || `Hannah Printing Shop <${process.env.SMTP_USER!.trim()}>`;
+  const smtpFromRaw = process.env.SMTP_FROM?.trim();
+  const fromAddress = isRealEnvValue(smtpFromRaw)
+    ? smtpFromRaw!
+    : `Hannah Printing Shop <${process.env.SMTP_USER!.trim()}>`;
+  const safeHtmlName = recipientName
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
 
   await transporter.sendMail({
     from: fromAddress,
@@ -79,7 +102,7 @@ async function deliverOtpEmail(
     html: `
       <div style="font-family: Arial, sans-serif; max-width: 480px; margin: 0 auto; color: #1e293b;">
         <h2 style="margin-bottom: 8px; color: #0f172a;">Verify your email address</h2>
-        <p style="font-size: 14px; color: #475569;">Hello ${recipientName}, use the 6-digit code below to finish creating your Hannah Printing Shop customer account:</p>
+        <p style="font-size: 14px; color: #475569;">Hello ${safeHtmlName}, use the 6-digit code below to finish creating your Hannah Printing Shop customer account:</p>
         <div style="margin: 20px 0; padding: 16px; border-radius: 10px; background: #f8fafc; border: 1px solid #e2e8f0; text-align: center;">
           <span style="font-family: monospace; font-size: 28px; font-weight: 700; letter-spacing: 6px; color: #0f172a;">${otp}</span>
         </div>
@@ -87,8 +110,6 @@ async function deliverOtpEmail(
       </div>
     `,
   });
-
-  return 'EMAIL';
 }
 
 const ALLOWED_EXTENSIONS = new Set([
@@ -147,7 +168,16 @@ async function startServer() {
   app.use(express.json({ limit: '5mb' }));
 
   const server = http.createServer(app);
-  const wss = new WebSocketServer({ server, path: '/ws' });
+  const wss = new WebSocketServer({ noServer: true });
+
+  server.on('upgrade', (request, socket, head) => {
+    const reqPath = (request.url || '').split('?')[0];
+    if (reqPath === '/ws') {
+      wss.handleUpgrade(request, socket, head, (ws) => {
+        wss.emit('connection', ws, request);
+      });
+    }
+  });
 
   function broadcastSync(eventType: string, payload?: unknown) {
     const message = JSON.stringify({
@@ -263,6 +293,14 @@ async function startServer() {
       return;
     }
 
+    if (!isSmtpConfigured()) {
+      res.status(503).json({
+        error:
+          'Email sending is not configured yet. Add real SMTP credentials (SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS) in .env to send OTP codes directly to your email.',
+      });
+      return;
+    }
+
     const otp = String(crypto.randomInt(100000, 1000000));
     pendingOtps.set(normalizedEmail, {
       name: cleanName,
@@ -275,13 +313,11 @@ async function startServer() {
     });
 
     try {
-      const deliveryMode = await deliverOtpEmail(normalizedEmail, cleanName, otp);
+      await deliverOtpEmail(normalizedEmail, cleanName, otp);
       res.json({
         ok: true,
         email: normalizedEmail,
-        deliveryMode,
         expiresInSeconds: OTP_EXPIRY_MS / 1000,
-        ...(deliveryMode === 'LOCAL_PREVIEW' ? { previewOtp: otp } : {}),
       });
     } catch (err) {
       pendingOtps.delete(normalizedEmail);
@@ -813,6 +849,32 @@ async function startServer() {
     res.json({ ok: true });
   });
 
+  // Ensure /api/* never falls through to Vite SPA HTML or Express HTML error pages
+  app.all('/api/*', (_req, res) => {
+    res.status(404).json({ error: 'API endpoint not found.' });
+  });
+
+  app.use(
+    '/api',
+    (
+      err: unknown,
+      _req: express.Request,
+      res: express.Response,
+      _next: express.NextFunction
+    ) => {
+      const status =
+        typeof err === 'object' &&
+        err !== null &&
+        'status' in err &&
+        typeof (err as { status?: unknown }).status === 'number'
+          ? (err as { status: number }).status
+          : 500;
+      const message =
+        err instanceof Error && err.message ? err.message : 'Internal server error.';
+      res.status(status).json({ error: message });
+    }
+  );
+
   // Serve Vite middleware in development or static dist in production
   if (process.env.NODE_ENV !== 'production') {
     const vite = await createViteServer({
@@ -820,6 +882,8 @@ async function startServer() {
         middlewareMode: true,
         host: true,
         allowedHosts: true,
+        hmr: process.env.DISABLE_HMR !== 'true',
+        ws: { server, path: '/vite-hmr' },
       },
       appType: 'spa',
     });

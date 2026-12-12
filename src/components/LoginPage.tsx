@@ -14,6 +14,7 @@ import {
   User as UserIcon,
 } from 'lucide-react';
 import type { AuthSession } from '../types';
+import { readApiJson } from '../utils/api';
 import heroPrintingBg from '../assets/images/hero_printing_shop_bg_1795055409918.jpg';
 
 const LOGO_URL = '/assets/aistudio/913886386_1293191609634206_6408442170834510884_n_8323c2a7.jpg';
@@ -30,8 +31,6 @@ export function LoginPage({ onLoginSuccess, onBackToLanding }: LoginPageProps) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [otpCode, setOtpCode] = useState('');
-  const [deliveryMode, setDeliveryMode] = useState<'EMAIL' | 'LOCAL_PREVIEW' | null>(null);
-  const [previewOtp, setPreviewOtp] = useState<string | null>(null);
   const [resendCooldown, setResendCooldown] = useState(0);
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -63,19 +62,13 @@ export function LoginPage({ onLoginSuccess, onBackToLanding }: LoginPageProps) {
           password,
         }),
       });
-      const data = await res.json();
+      const data = await readApiJson<{ email?: string; error?: string }>(res);
       if (!res.ok) throw new Error(data.error || 'Unable to send verification code.');
 
-      setDeliveryMode(data.deliveryMode || 'EMAIL');
-      setPreviewOtp(data.previewOtp || null);
       setOtpCode('');
       setRegistrationStep('OTP');
       setResendCooldown(30);
-      setInfoMsg(
-        data.deliveryMode === 'EMAIL'
-          ? `A 6-digit verification code was sent to ${data.email}.`
-          : `Local verification code generated for ${data.email}.`
-      );
+      setInfoMsg(`A 6-digit verification code was sent to ${data.email || email.trim().toLowerCase()}. Please check your inbox or spam folder.`);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to send verification code.');
     } finally {
@@ -109,7 +102,7 @@ export function LoginPage({ onLoginSuccess, onBackToLanding }: LoginPageProps) {
             otp: cleanOtp,
           }),
         });
-        const data = await res.json();
+        const data = await readApiJson<{ token: string; user: AuthSession['user']; error?: string }>(res);
         if (!res.ok) throw new Error(data.error || 'Unable to verify code.');
         onLoginSuccess({ token: data.token, user: data.user });
       } catch (err) {
@@ -132,7 +125,7 @@ export function LoginPage({ onLoginSuccess, onBackToLanding }: LoginPageProps) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: email.trim(), password }),
       });
-      const data = await res.json();
+      const data = await readApiJson<{ token: string; user: AuthSession['user']; error?: string }>(res);
       if (!res.ok) throw new Error(data.error || 'Invalid email or password.');
       onLoginSuccess({ token: data.token, user: data.user });
     } catch (err) {
@@ -248,17 +241,7 @@ export function LoginPage({ onLoginSuccess, onBackToLanding }: LoginPageProps) {
           {infoMsg && (
             <div className="mt-4 flex items-start gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs text-emerald-900">
               <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" />
-              <div className="space-y-1">
-                <p>{infoMsg}</p>
-                {deliveryMode === 'LOCAL_PREVIEW' && previewOtp && (
-                  <p className="text-[11px] text-emerald-800">
-                    SMTP is not configured on localhost. Local test OTP:{' '}
-                    <strong className="font-mono text-sm tracking-widest text-slate-900">
-                      {previewOtp}
-                    </strong>
-                  </p>
-                )}
-              </div>
+              <p>{infoMsg}</p>
             </div>
           )}
 
@@ -409,8 +392,6 @@ export function LoginPage({ onLoginSuccess, onBackToLanding }: LoginPageProps) {
                 setIsRegistering((v) => !v);
                 setRegistrationStep('DETAILS');
                 setOtpCode('');
-                setPreviewOtp(null);
-                setDeliveryMode(null);
                 setError(null);
                 setInfoMsg(null);
               }}

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Check, Copy, Smartphone, Wifi, X } from 'lucide-react';
 import QRCode from 'qrcode';
+import { readApiJson } from '../utils/api';
 
 interface MobileAccessModalProps {
   open: boolean;
@@ -30,7 +31,7 @@ export function MobileAccessModal({ open, onClose }: MobileAccessModalProps) {
     let active = true;
 
     fetch('/api/network-info')
-      .then((res) => (res.ok ? res.json() : null))
+      .then((res) => (res.ok ? readApiJson<NetworkInfo>(res) : null))
       .then((data: NetworkInfo | null) => {
         if (!active) return;
         setNetworkInfo(data);

@@ -30,6 +30,7 @@ import {
   type UploadedFile,
   type User,
 } from '../types';
+import { readApiJson } from '../utils/api';
 
 interface PrintRequestFormProps {
   services: PrintingService[];
@@ -185,7 +186,7 @@ export function PrintRequestForm({
         body: formData,
       });
 
-      const data = await response.json();
+      const data = await readApiJson<{ files?: UploadedFile[]; error?: string }>(response);
       if (!response.ok) {
         throw new Error(data.error || 'File upload failed.');
       }
@@ -308,7 +309,7 @@ export function PrintRequestForm({
         }),
       });
 
-      const data = await response.json();
+      const data = await readApiJson<{ request: PrintingRequest; error?: string }>(response);
       if (!response.ok) {
         throw new Error(data.error || 'Failed to submit printing request.');
       }

@@ -21,6 +21,7 @@ import {
   type RequestStatus,
   type UploadedFile,
 } from '../types';
+import { readApiJson } from '../utils/api';
 
 interface StaffConsoleViewProps {
   requests: PrintingRequest[];
@@ -116,7 +117,7 @@ export function StaffConsoleView({
         },
         body: JSON.stringify({ status, ...extra }),
       });
-      const data = await res.json();
+      const data = await readApiJson<{ error?: string }>(res);
       if (!res.ok) throw new Error(data.error || 'Failed to update status.');
       setRejectingId(null);
       setRejectionReason('');
@@ -140,7 +141,7 @@ export function StaffConsoleView({
         },
         body: JSON.stringify({ direction }),
       });
-      const data = await res.json();
+      const data = await readApiJson<{ error?: string }>(res);
       if (!res.ok) throw new Error(data.error || 'Unable to reorder queue.');
       onRefresh();
     } catch (err) {
@@ -177,7 +178,7 @@ export function StaffConsoleView({
           }),
         }
       );
-      const data = await res.json();
+      const data = await readApiJson<{ error?: string }>(res);
       if (!res.ok) throw new Error(data.error || 'Payment recording failed.');
       setPayingRequest(null);
       setPaymentRef('');

@@ -19,6 +19,7 @@ import {
   type UploadedFile,
   type User,
 } from '../types';
+import { readApiJson } from '../utils/api';
 
 interface LiveQueueViewProps {
   requests: PrintingRequest[];
@@ -89,7 +90,7 @@ export function LiveQueueView({
           Authorization: `Bearer ${authToken}`,
         },
       });
-      const data = await res.json();
+      const data = await readApiJson<{ error?: string }>(res);
       if (!res.ok) {
         throw new Error(data.error || 'Unable to cancel print request.');
       }

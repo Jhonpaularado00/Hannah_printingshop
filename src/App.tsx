@@ -19,6 +19,7 @@ import type {
   UploadedFile,
   User,
 } from './types';
+import { readApiJson } from './utils/api';
 
 type ActiveView =
   | 'DASHBOARD'
@@ -65,7 +66,7 @@ export default function App() {
     })
       .then(async (res) => {
         if (!res.ok) throw new Error('Invalid session');
-        const data = (await res.json()) as { user: User };
+        const data = await readApiJson<{ user: User }>(res);
         setSession({ token: savedToken, user: data.user });
         setActiveView(defaultViewForRole(data.user.role));
       })
@@ -81,7 +82,7 @@ export default function App() {
     try {
       const res = await fetch('/api/bootstrap');
       if (!res.ok) throw new Error('Unable to load shop data.');
-      const data = (await res.json()) as BootstrapPayload;
+      const data = await readApiJson<BootstrapPayload>(res);
       setServices(data.services);
       setRequests(data.requests);
       setUsers(data.users);
