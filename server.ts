@@ -47,7 +47,64 @@ function isRealEnvValue(value: string | undefined): boolean {
   return true;
 }
 
+function isBrevoConfigured(): boolean {
+  return Boolean(
+    isRealEnvValue(process.env.BREVO_API_KEY) &&
+      isRealEnvValue(process.env.BREVO_SENDER_EMAIL)
+  );
+}
+
+async function sendOtpViaBrevo(
+  recipientEmail: string,
+  recipientName: string,
+  otp: string
+): Promise<void> {
+  const apiKey = process.env.BREVO_API_KEY!.trim();
+  const senderEmail = process.env.BREVO_SENDER_EMAIL!.trim();
+  const senderName =
+    process.env.BREVO_SENDER_NAME?.trim() || 'Hannah Printing Shop';
+  const safeHtmlName = recipientName
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+
+  const response = await fetch('https://api.brevo.com/v3/smtp/email', {
+    method: 'POST',
+    headers: {
+      accept: 'application/json',
+      'api-key': apiKey,
+      'content-type': 'application/json',
+    },
+    body: JSON.stringify({
+      sender: {
+        name: senderName,
+        email: senderEmail,
+      },
+      to: [{ email: recipientEmail, name: recipientName }],
+      subject: `Hannah Printing Shop — Your Verification Code (${otp})`,
+      textContent: `Hello ${recipientName},\n\nYour Hannah Printing Shop email verification code is: ${otp}\n\nThis code expires in 10 minutes. If you did not request an account, you can ignore this email.\n\n— Hannah Enterprises · Bulan, Sorsogon`,
+      htmlContent: `
+        <div style="font-family: Arial, sans-serif; max-width: 480px; margin: 0 auto; color: #1e293b;">
+          <h2 style="margin-bottom: 8px; color: #0f172a;">Verify your email address</h2>
+          <p style="font-size: 14px; color: #475569;">Hello ${safeHtmlName}, use the 6-digit code below to finish creating your Hannah Printing Shop customer account:</p>
+          <div style="margin: 20px 0; padding: 16px; border-radius: 10px; background: #f8fafc; border: 1px solid #e2e8f0; text-align: center;">
+            <span style="font-family: monospace; font-size: 28px; font-weight: 700; letter-spacing: 6px; color: #0f172a;">${otp}</span>
+          </div>
+          <p style="font-size: 12px; color: #64748b;">This verification code expires in 10 minutes.</p>
+        </div>
+      `,
+    }),
+  });
+
+  if (!response.ok) {
+    const errorBody = await response.text();
+    throw new Error(`Brevo API error (${response.status}): ${errorBody}`);
+  }
+}
+
 function isSmtpConfigured(): boolean {
+  if (isBrevoConfigured()) return false;
   const host = process.env.SMTP_HOST?.trim() || '';
   return (
     isRealEnvValue(host) &&
@@ -62,9 +119,14 @@ async function deliverOtpEmail(
   recipientName: string,
   otp: string
 ): Promise<void> {
+  if (isBrevoConfigured()) {
+    await sendOtpViaBrevo(recipientEmail, recipientName, otp);
+    return;
+  }
+
   if (!isSmtpConfigured()) {
     throw new Error(
-      'Email sending is not configured yet. Add real SMTP credentials (SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS) in your .env file or AI Studio Secrets to send OTP codes to user emails.'
+      'Email sending is not configured yet. Add BREVO_API_KEY and BREVO_SENDER_EMAIL (or SMTP credentials) to send OTP codes to user emails.'
     );
   }
 
@@ -293,10 +355,10 @@ async function startServer() {
       return;
     }
 
-    if (!isSmtpConfigured()) {
+    if (!isSmtpConfigured() && !isBrevoConfigured()) {
       res.status(503).json({
         error:
-          'Email sending is not configured yet. Add real SMTP credentials (SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS) in .env to send OTP codes directly to your email.',
+          'Email sending is not configured yet. Add BREVO_API_KEY and BREVO_SENDER_EMAIL (or SMTP credentials) in .env to send OTP codes directly to your email.',
       });
       return;
     }
@@ -375,7 +437,7 @@ async function startServer() {
       if (remaining <= 0) {
         pendingOtps.delete(normalizedEmail);
         res.status(429).json({
-          error: 'Too many invalid attempts. Please request a new verification code.',
+          error: 'Too many invalid attempts. Please request a new code.',
         });
         return;
       }
